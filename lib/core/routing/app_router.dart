@@ -10,7 +10,6 @@ import 'package:ask_back_app/features/account/account_screen.dart';
 
 final appRouter = GoRouter(
   routes: [
-    // Shell tabs
     GoRoute(
       path: '/today',
       builder: (context, state) => const TodayScreen(),
@@ -46,7 +45,6 @@ final appRouter = GoRouter(
         child: AccountScreen(),
       ),
     ),
-    // Modal/stack screens (non-tab)
     GoRoute(
       path: '/onboarding',
       builder: (context, state) => const OnboardingScreen(),
@@ -61,16 +59,15 @@ final appRouter = GoRouter(
         child: ConnectScreen(),
       ),
     ),
-    // Initial route - onboarding splash
   ],
   initialLocation: '/onboarding',
 );
 
 class NoTransitionPage<T> extends MaterialPage<T> {
-  const NoTransitionPage({required required Widget child})
+  const NoTransitionPage({required Widget child, Duration? transitionDuration})
       : super(
           child: child,
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
+          transitionDuration: transitionDuration ?? Duration.zero,
+          reverseTransitionDuration: transitionDuration == null ? Duration.zero : Duration.zero,
         );
 }

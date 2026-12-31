@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class AppTheme {
   // Tom Violet dark theme (default per spec)
-  static const darkTheme = ThemeData.dark().copyWith(
+  static final darkTheme = ThemeData.dark().copyWith(
     useMaterial3: true,
     brightness: Brightness.dark,
     scaffoldBackgroundColor: const Color(0xFF0B0914),
