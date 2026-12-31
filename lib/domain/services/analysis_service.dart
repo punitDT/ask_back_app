@@ -123,13 +123,25 @@ class AnalysisService {
 
     final sampleCategories = ['Dinner', 'Travel', 'Fitness'];
 
+    /// Convert language string to Language enum
+    Language _languageFromString(String lang) {
+      switch (lang) {
+        case 'hi':
+          return Language.hi;
+        case 'hinglish':
+          return Language.hinglish;
+        default:
+          return Language.en;
+      }
+    }
+
     for (int i = 0; i < clusters.length && i < topicNames.length; i++) {
       final cluster = clusters[i];
       if (cluster.isEmpty) continue;
 
       final primaryLang = langDist.isNotEmpty
-          ? langDist.entries.first.key
-          : 'en';
+          ? _languageFromString(langDist.entries.first.key)
+          : Language.en;
 
       ideas.add(TopicIdea(
         name: topicNames[i],
