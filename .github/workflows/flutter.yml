@@ -171,11 +171,8 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Install dart_code_metrics
-        run: dart pub global activate dart_code_metrics
-
       - name: Run metrics
-        run: dart_code_metrics lib/
+        run: dart run dart_code_metrics lib/
 
   summary:
     name: CI Summary

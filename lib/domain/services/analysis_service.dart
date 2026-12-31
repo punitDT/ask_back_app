@@ -138,7 +138,7 @@ class AnalysisService {
         captions: List<String>.from(sampleCaptions[i]),
         askCount: sampleAskCounts[i],
         category: sampleCategories[i],
-        language: Language.en,
+        language: primaryLang,
       ));
     }
 
