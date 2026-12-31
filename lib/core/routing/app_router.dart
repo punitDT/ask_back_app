@@ -12,49 +12,49 @@ final appRouter = GoRouter(
   routes: [
     GoRoute(
       path: '/today',
-      builder: (context, state) => const TodayScreen(),
+      builder: (context, state) => TodayScreen(),
       pageBuilder: (context, state) => NoTransitionPage(
         child: TodayScreen(),
       ),
     ),
     GoRoute(
       path: '/ideas',
-      builder: (context, state) => const IdeasScreen(),
+      builder: (context, state) => IdeasScreen(),
       pageBuilder: (context, state) => NoTransitionPage(
         child: IdeasScreen(),
       ),
     ),
     GoRoute(
       path: '/plan',
-      builder: (context, state) => const PlanScreen(),
+      builder: (context, state) => PlanScreen(),
       pageBuilder: (context, state) => NoTransitionPage(
         child: PlanScreen(),
       ),
     ),
     GoRoute(
       path: '/insights',
-      builder: (context, state) => const InsightsScreen(),
+      builder: (context, state) => InsightsScreen(),
       pageBuilder: (context, state) => NoTransitionPage(
         child: InsightsScreen(),
       ),
     ),
     GoRoute(
       path: '/account',
-      builder: (context, state) => const AccountScreen(),
+      builder: (context, state) => AccountScreen(),
       pageBuilder: (context, state) => NoTransitionPage(
         child: AccountScreen(),
       ),
     ),
     GoRoute(
       path: '/onboarding',
-      builder: (context, state) => const OnboardingScreen(),
+      builder: (context, state) => OnboardingScreen(),
       pageBuilder: (context, state) => NoTransitionPage(
         child: OnboardingScreen(),
       ),
     ),
     GoRoute(
       path: '/connect',
-      builder: (context, state) => const ConnectScreen(),
+      builder: (context, state) => ConnectScreen(),
       pageBuilder: (context, state) => NoTransitionPage(
         child: ConnectScreen(),
       ),
@@ -64,10 +64,9 @@ final appRouter = GoRouter(
 );
 
 class NoTransitionPage<T> extends MaterialPage<T> {
-  const NoTransitionPage({required Widget child, Duration? transitionDuration})
+  NoTransitionPage({required Widget child})
       : super(
           child: child,
-          transitionDuration: transitionDuration ?? Duration.zero,
-          reverseTransitionDuration: transitionDuration == null ? Duration.zero : Duration.zero,
+          name: null,
         );
 }
