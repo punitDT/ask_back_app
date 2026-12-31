@@ -12,10 +12,10 @@ class AskBackApp extends ConsumerWidget {
       title: 'AskBack',
       theme: AppTheme.darkTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.dark, // Phase 1: dark only, toggle in Phase 2
-      routerDelegate: router.delegate,
-      routeInformationParser: router.routeInformationParser,
-      routeInformationProvider: router.routeInformationProvider,
+      themeMode: ThemeMode.dark,
+      routerDelegate: appRouter.routerDelegate,
+      routeInformationParser: appRouter.routeInformationParser,
+      routeInformationProvider: appRouter.routeInformationProvider,
     );
   }
 }

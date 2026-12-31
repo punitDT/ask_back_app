@@ -13,7 +13,4 @@ class ShareCardConfig with _$ShareCardConfig {
 
   factory ShareCardConfig.fromJson(Map<String, dynamic> json) =>
       _$ShareCardConfigFromJson(json);
-
-  static const _uuid = Uuid;
-  String get generatedId => _uuid.v4();
 }

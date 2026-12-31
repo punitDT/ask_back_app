@@ -16,9 +16,4 @@ class CollabLink with _$CollabLink {
 
   factory CollabLink.fromJson(Map<String, dynamic> json) =>
       _$CollabLinkFromJson(json);
-
-  static const _uuid = Uuid;
-  String get generatedId => _uuid.v4();
-
-  bool get isExpired => DateTime.now().isAfter(expiresAt);
 }

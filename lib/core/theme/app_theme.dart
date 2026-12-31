@@ -36,9 +36,6 @@ class AppTheme {
       ),
     ),
     iconTheme: const IconThemeData(color: Color(0xFFB3ACD6)),
-    floatingActionButtonTheme: const FABButtonThemeData(
-      backgroundColor: Color(0xFFA898FF),
-    ),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
       selectedItemColor: Color(0xFFA898FF),
       unselectedItemColor: Color(0xFFB3ACD6),

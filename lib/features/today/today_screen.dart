@@ -27,7 +27,7 @@ class TodayScreen extends ConsumerWidget {
       category: 'Travel',
       askCount: 8,
       sampleCommentIds: ['comment_4', 'comment_5'],
-      hooks: ['Where should I go next?', 'Here’s a quick guide to the area.'],
+      hooks: ['Where should I go next?', 'Here's a quick guide to the area.'],
       script: '',
       captions: {Language.en: 'Goa trip planning #travel #india'},
       sourcePostId: '',
