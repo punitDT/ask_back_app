@@ -29,7 +29,6 @@ android {
         versionName = flutter.versionName
 
         // Enable core library desugaring for Flutter plugins (e.g., flutter_local_notifications)
-        coreLibraryDesugaringEnabled = true
     }
 
     buildTypes {
