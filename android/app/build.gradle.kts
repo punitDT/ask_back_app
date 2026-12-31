@@ -27,6 +27,9 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Enable core library desugaring for Flutter plugins (e.g., flutter_local_notifications)
+        coreLibraryDesugaringEnabled = true
     }
 
     buildTypes {
@@ -35,6 +38,10 @@ android {
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
         }
+    }
+
+    dependencies {
+        coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:1.2.0")
     }
 }
 
