@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ask_back_app/data/seed/sample_data.dart';
 
 class CollabScreen extends StatelessWidget {
   const CollabScreen({super.key});
@@ -7,83 +10,70 @@ class CollabScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final idea = sampleIdeas.first;
+    final brief = '''
+AskBack editor brief
+
+Title: ${idea.name}
+Hook: ${idea.hooks.first}
+
+Shots:
+1) Ingredients spread
+2) Pan close-ups
+3) Cooking steps
+4) Plate reveal + taste reaction
+
+Caption:
+${idea.captions['en']}
+'''.trim();
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Collab brief')),
+      appBar: AppBar(title: const Text('Brief for editor')),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.all(20.w),
           children: [
-            Text('Share a clear brief with your editor or collaborator.', style: theme.textTheme.bodyMedium?.copyWith(color: const Color(0xFFB3ACD6))),
+            Text('Auto-filled from this idea. Send it to your editor or VA.', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             SizedBox(height: 16.h),
-            Card(
-              child: Padding(
-                padding: EdgeInsets.all(16.w),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('This week’s focus', style: theme.textTheme.titleLarge?.copyWith(fontSize: 18.sp)),
-                  SizedBox(height: 10.h),
-                  _bullet(context, '15-min weeknight dinner (top ask)'),
-                  _bullet(context, 'Goa 3-day itinerary'),
-                  _bullet(context, 'Beginner home workout (Hinglish)'),
-                ]),
-              ),
-            ),
+            _section(context, 'Title', idea.name),
+            _section(context, 'Hook', idea.hooks.first),
+            _section(context, 'Shots', '1) Ingredients spread\n2) Pan close-ups\n3) Cooking steps\n4) Plate reveal + taste reaction'),
+            _section(context, 'Caption + hashtags', idea.captions['en'] ?? ''),
             SizedBox(height: 12.h),
-            Card(
-              child: Padding(
-                padding: EdgeInsets.all(16.w),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Output languages', style: theme.textTheme.titleLarge?.copyWith(fontSize: 18.sp)),
-                  SizedBox(height: 10.h),
-                  Wrap(spacing: 8.w, runSpacing: 8.h, children: [
-                    for (final l in const ['English', 'Hindi', 'Hinglish'])
-                      Chip(label: Text(l), backgroundColor: const Color(0xFF3A346B), side: BorderSide.none),
-                  ]),
-                ]),
-              ),
-            ),
-            SizedBox(height: 12.h),
-            Card(
-              child: Padding(
-                padding: EdgeInsets.all(16.w),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Reply templates', style: theme.textTheme.titleLarge?.copyWith(fontSize: 18.sp)),
-                  SizedBox(height: 10.h),
-                  _template(context, '“Made this! Full recipe dropping tomorrow 🙌”'),
-                  SizedBox(height: 8.h),
-                  _template(context, '“Goa plan aa raha hai — 3-day itinerary, save kar lo!”'),
-                ]),
-              ),
-            ),
-            SizedBox(height: 16.h),
             ElevatedButton.icon(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Share link copied (demo).')));
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: brief));
+                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Brief copied.')));
               },
-              icon: const Icon(Icons.link),
-              label: const Text('Copy share link'),
+              icon: const Icon(Icons.copy),
+              label: const Text('Copy brief'),
             ),
+            SizedBox(height: 10.h),
+            OutlinedButton.icon(onPressed: () => context.push('/share-link/${idea.id}'), icon: const Icon(Icons.link), label: const Text('Share link')),
+            SizedBox(height: 10.h),
+            OutlinedButton.icon(onPressed: () => context.push('/output-languages'), icon: const Icon(Icons.translate), label: const Text('Output languages')),
+            SizedBox(height: 10.h),
+            OutlinedButton.icon(onPressed: () => context.push('/reply-templates'), icon: const Icon(Icons.reply), label: const Text('Reply templates')),
           ],
         ),
       ),
     );
   }
 
-  Widget _bullet(BuildContext context, String text) {
+  Widget _section(BuildContext context, String label, String value) {
+    final theme = Theme.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: 8.h),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('• ', style: Theme.of(context).textTheme.bodyMedium),
-        Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
-      ]),
-    );
-  }
-
-  Widget _template(BuildContext context, String text) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(color: const Color(0xFF130F26), borderRadius: BorderRadius.circular(10.r), border: Border.all(color: const Color(0xFF333047))),
-      child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+      padding: EdgeInsets.only(bottom: 12.h),
+      child: Card(
+        child: Padding(
+          padding: EdgeInsets.all(16.w),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label.toUpperCase(), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w800, letterSpacing: 0.6)),
+            SizedBox(height: 6.h),
+            Text(value, style: theme.textTheme.bodyLarge?.copyWith(height: 1.45)),
+          ]),
+        ),
+      ),
     );
   }
 }

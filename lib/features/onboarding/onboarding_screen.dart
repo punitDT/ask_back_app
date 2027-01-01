@@ -1,84 +1,133 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-class OnboardingScreen extends ConsumerWidget {
+class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
+  @override
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
 
-  static const List<Map<String, String>> _slides = [
-    {
-      'title': 'Real comments',
-      'body': '"recipe please 🙏", "which city is this?", "gym routine share karo"'
-    },
-    {
-      'title': 'Clustered topics',
-      'body': 'weeknight dinner / Goa itinerary / beginner workout'
-    },
-    {
-      'title': 'Outputs',
-      'body': 'Hook · Script · Caption · Plan'
-    },
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  final _controller = PageController();
+  int _index = 0;
+
+  static const _slides = [
+    (
+      title: 'Your audience already told you what to post',
+      body: 'Repeat questions in comments are content ideas waiting to be made.',
+      block: '“recipe please 🙏”\n“which city is this?”\n“gym routine share karo”',
+      accent: true,
+    ),
+    (
+      title: 'We group the same ask',
+      body: 'Spam is filtered. Similar questions become ranked topics.',
+      block: '1. 15-min weeknight dinners\n2. Goa itinerary (3 days)\n3. Beginner home workout',
+      accent: false,
+    ),
+    (
+      title: 'Leave with a script',
+      body: 'Every idea ships with a hook, timed script, caption, and language variants.',
+      block: 'Hook\nScript\nCaption\nPlan',
+      accent: null,
+    ),
   ];
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _next() {
+    if (_index < _slides.length - 1) {
+      _controller.nextPage(duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
+    } else {
+      context.go('/sign-in');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isLast = _index == _slides.length - 1;
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+          padding: EdgeInsets.fromLTRB(24.w, 16.h, 24.w, 20.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(height: 12.h),
-              Text(
-                'AskBack',
-                style: theme.textTheme.displayLarge?.copyWith(fontSize: 36.sp),
-                textAlign: TextAlign.center,
+              Row(
+                children: [
+                  Text('AskBack', style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.primary)),
+                  const Spacer(),
+                  TextButton(onPressed: () => context.go('/sign-in'), child: const Text('Skip')),
+                ],
               ),
               SizedBox(height: 8.h),
-              Text(
-                'Turn repeat questions into content ideas.',
-                style: theme.textTheme.bodyMedium?.copyWith(color: const Color(0xFFB3ACD6)),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 24.h),
               Expanded(
-                child: ListView.separated(
+                child: PageView.builder(
+                  controller: _controller,
                   itemCount: _slides.length,
-                  separatorBuilder: (_, __) => SizedBox(height: 12.h),
-                  itemBuilder: (context, index) {
-                    final slide = _slides[index];
-                    return Card(
-                      child: Padding(
-                        padding: EdgeInsets.all(16.w),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(slide['title']!, style: theme.textTheme.titleLarge?.copyWith(fontSize: 20.sp)),
-                            SizedBox(height: 8.h),
-                            Text(
-                              slide['body']!,
-                              style: theme.textTheme.bodyMedium?.copyWith(color: const Color(0xFFB3ACD6)),
-                            ),
-                          ],
+                  onPageChanged: (i) => setState(() => _index = i),
+                  itemBuilder: (context, i) {
+                    final s = _slides[i];
+                    final bg = s.accent == true
+                        ? theme.colorScheme.primary
+                        : s.accent == false
+                            ? theme.colorScheme.secondary
+                            : theme.colorScheme.surface;
+                    final fg = s.accent == null
+                        ? theme.colorScheme.onSurface
+                        : (theme.brightness == Brightness.dark ? const Color(0xFF130F26) : Colors.white);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 16.h),
+                        Text(s.title, style: theme.textTheme.displayLarge),
+                        SizedBox(height: 10.h),
+                        Text(s.body, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                        SizedBox(height: 28.h),
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(22.w),
+                          decoration: BoxDecoration(
+                            color: bg,
+                            borderRadius: BorderRadius.circular(24.r),
+                            border: s.accent == null ? Border.all(color: theme.colorScheme.outline) : null,
+                          ),
+                          child: Text(
+                            s.block,
+                            style: theme.textTheme.titleLarge?.copyWith(color: fg, fontSize: 20.sp, height: 1.45),
+                          ),
                         ),
-                      ),
+                        const Spacer(),
+                      ],
                     );
                   },
                 ),
               ),
-              SizedBox(height: 16.h),
-              ElevatedButton(
-                onPressed: () => context.go('/connect'),
-                child: const Text('Get started'),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(_slides.length, (i) {
+                  final active = i == _index;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: EdgeInsets.symmetric(horizontal: 4.w),
+                    height: 8.h,
+                    width: active ? 22.w : 8.w,
+                    decoration: BoxDecoration(
+                      color: active ? theme.colorScheme.primary : theme.colorScheme.outline,
+                      borderRadius: BorderRadius.circular(999.r),
+                    ),
+                  );
+                }),
               ),
-              SizedBox(height: 8.h),
-              TextButton(
-                onPressed: () => context.go('/today'),
-                child: Text('Continue as guest', style: TextStyle(fontSize: 14.sp)),
-              ),
+              SizedBox(height: 20.h),
+              ElevatedButton(onPressed: _next, child: Text(isLast ? 'Get started' : 'Next')),
+              SizedBox(height: 10.h),
+              OutlinedButton(onPressed: () => context.go('/sign-in'), child: Text(isLast ? 'I already have an account' : 'Skip')),
             ],
           ),
         ),

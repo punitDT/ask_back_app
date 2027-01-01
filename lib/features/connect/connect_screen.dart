@@ -1,130 +1,86 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-class ConnectScreen extends ConsumerStatefulWidget {
+class ConnectScreen extends StatefulWidget {
   const ConnectScreen({super.key});
-
   @override
-  ConsumerState<ConnectScreen> createState() => _ConnectScreenState();
+  State<ConnectScreen> createState() => _ConnectScreenState();
 }
 
-class _ConnectScreenState extends ConsumerState<ConnectScreen> {
-  final _controller = TextEditingController();
-  final Map<String, bool> _connected = {
-    'Instagram': false,
-    'YouTube': false,
-    'TikTok': false,
-  };
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _analyze() {
-    final text = _controller.text.trim();
-    if (text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Paste a few comments first (or use sample).')),
-      );
-      return;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Comments saved. Showing sample analysis on Today.')),
-    );
-    context.go('/today');
-  }
-
-  void _loadSample() {
-    _controller.text = [
-      'Recipe please 🙏',
-      'which city is this?',
-      'gym routine share karo',
-      'Quick dinner idea?',
-      'Goa plan for 3 days?',
-      'Beginner workout at home?',
-    ].join('\n');
-    setState(() {});
-  }
+class _ConnectScreenState extends State<ConnectScreen> {
+  final Map<String, bool> _connected = {'Instagram': true, 'YouTube': false, 'TikTok': false};
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Add comments')),
+      appBar: AppBar(title: const Text('Connect accounts')),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: ListView(
           padding: EdgeInsets.all(20.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('You sign in on each platform’s own page. We never see your password.', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            SizedBox(height: 16.h),
+            for (final name in _connected.keys) ...[
+              _AccountCard(
+                name: name,
+                subtitle: name == 'Instagram'
+                    ? 'Reels & post comments'
+                    : name == 'YouTube'
+                        ? 'Shorts & video comments'
+                        : 'Video comments',
+                connected: _connected[name]!,
+                onTap: () => setState(() => _connected[name] = !_connected[name]!),
+              ),
+              SizedBox(height: 12.h),
+            ],
+            SizedBox(height: 8.h),
+            ElevatedButton(onPressed: () => context.pop(), child: const Text('Done')),
+            SizedBox(height: 10.h),
+            OutlinedButton(onPressed: () => context.push('/add-comments'), child: const Text('Paste comments instead')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountCard extends StatelessWidget {
+  final String name;
+  final String subtitle;
+  final bool connected;
+  final VoidCallback onTap;
+  const _AccountCard({required this.name, required this.subtitle, required this.connected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22.r),
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.all(16.w),
+          child: Row(
             children: [
-              Text(
-                'Paste comments from your posts. We analyze on-device.',
-                style: theme.textTheme.bodyLarge?.copyWith(color: const Color(0xFFB3ACD6)),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(connected ? 'Connected' : 'Not connected', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700, letterSpacing: 0.4)),
+                  SizedBox(height: 4.h),
+                  Text(name, style: theme.textTheme.titleMedium),
+                  SizedBox(height: 2.h),
+                  Text(connected ? '@tom.creates · Tap to disconnect' : subtitle, style: theme.textTheme.bodySmall),
+                ]),
               ),
-              SizedBox(height: 16.h),
-              Card(
-                child: Column(
-                  children: [
-                    for (final entry in _connected.entries) ...[
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 2.h),
-                        title: Text(entry.key, style: theme.textTheme.bodyLarge),
-                        subtitle: Text(
-                          entry.value ? 'Connected (demo)' : 'Not connected (demo)',
-                          style: theme.textTheme.bodySmall,
-                        ),
-                        value: entry.value,
-                        onChanged: (v) => setState(() => _connected[entry.key] = v),
-                      ),
-                      if (entry.key != 'TikTok') Divider(height: 1.h, indent: 16.w, endIndent: 16.w),
-                    ],
-                  ],
+              SizedBox(width: 12.w),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                decoration: BoxDecoration(
+                  color: connected ? theme.colorScheme.primary.withValues(alpha: 0.15) : theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(999.r),
                 ),
-              ),
-              SizedBox(height: 16.h),
-              Text('Paste comments (one per line)', style: theme.textTheme.bodyMedium),
-              SizedBox(height: 8.h),
-              TextField(
-                controller: _controller,
-                minLines: 6,
-                maxLines: 10,
-                style: theme.textTheme.bodyMedium,
-                decoration: const InputDecoration(
-                  hintText: 'recipe please...\nwhich place is this?\nhow to start?',
-                ),
-              ),
-              SizedBox(height: 12.h),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _loadSample,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: Size.fromHeight(48.h),
-                        side: const BorderSide(color: Color(0xFFA898FF)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                      ),
-                      child: const Text('Use sample'),
-                    ),
-                  ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: _analyze,
-                      child: const Text('Analyze'),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 12.h),
-              Text(
-                'No real social login in this build. Data stays on your device.',
-                style: theme.textTheme.bodySmall,
-                textAlign: TextAlign.center,
+                child: Text(connected ? 'Connected' : 'Connect', style: theme.textTheme.bodySmall?.copyWith(color: connected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w700)),
               ),
             ],
           ),

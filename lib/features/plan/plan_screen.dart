@@ -1,38 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:ask_back_app/domain/models/plan_item.dart';
+import 'package:go_router/go_router.dart';
 
-class PlanScreen extends ConsumerStatefulWidget {
+class PlanScreen extends StatelessWidget {
   const PlanScreen({super.key});
 
-  @override
-  ConsumerState<PlanScreen> createState() => _PlanScreenState();
-}
-
-class _PlanScreenState extends ConsumerState<PlanScreen> {
-  late final List<PlanItem> _weekPlan;
-
-  @override
-  void initState() {
-    super.initState();
-    _weekPlan = [
-      PlanItem(day: 'Monday', focus: '15-Minute Weeknight Dinner', bestTime: '6:00 PM', isPosted: false),
-      PlanItem(day: 'Tuesday', focus: 'Goa 3-Day Itinerary', bestTime: '7:00 PM', isPosted: false),
-      PlanItem(day: 'Wednesday', focus: 'Beginner Home Workout', bestTime: '7:00 AM', isPosted: false),
-      PlanItem(day: 'Thursday', focus: '15-Minute Weeknight Dinner', bestTime: '6:30 PM', isPosted: false),
-      PlanItem(day: 'Friday', focus: 'Goa 3-Day Itinerary', bestTime: '8:00 PM', isPosted: false),
-      PlanItem(day: 'Saturday', focus: 'Beginner Home Workout', bestTime: '9:00 AM', isPosted: false),
-      PlanItem(day: 'Sunday', focus: '15-Minute Weeknight Dinner', bestTime: '5:00 PM', isPosted: false),
-    ];
-  }
-
-  void _togglePosted(int index) {
-    setState(() {
-      final item = _weekPlan[index];
-      _weekPlan[index] = item.copyWith(isPosted: !item.isPosted);
-    });
-  }
+  static const _items = [
+    (day: 'Mon', name: '15-min weeknight dinner', time: '7:30 pm', note: 'Best time based on last 4 food reels', status: 'Due today', color: true),
+    (day: 'Wed', name: 'Goa 3-day itinerary', time: '6:00 pm', note: 'Travel series', status: 'Scheduled', color: false),
+    (day: 'Fri', name: 'Beginner home workout', time: '8:00 am', note: 'Fitness series', status: 'Scheduled', color: false),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -43,14 +20,16 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         child: ListView(
           padding: EdgeInsets.all(20.w),
           children: [
-            Text('Your week at a glance. Post when the timing is right.', style: theme.textTheme.bodyMedium?.copyWith(color: const Color(0xFFB3ACD6))),
+            Text('This week · 3 ideas scheduled', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             SizedBox(height: 16.h),
-            for (int i = 0; i < _weekPlan.length; i++) ...[
-              _PlanCard(item: _weekPlan[i], onToggle: () => _togglePosted(i)),
+            for (final item in _items) ...[
+              _PlanCard(day: item.day, name: item.name, time: item.time, note: item.note, status: item.status, highlight: item.color),
               SizedBox(height: 12.h),
             ],
             SizedBox(height: 8.h),
-            Text('Tip: evenings work well for food, mornings for fitness (demo heuristic).', style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
+            ElevatedButton(onPressed: () => context.push('/batch-checklist'), child: const Text('Shoot-day checklist')),
+            SizedBox(height: 10.h),
+            OutlinedButton(onPressed: () => context.push('/notifications'), child: const Text('Notification settings')),
           ],
         ),
       ),
@@ -59,51 +38,24 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
 }
 
 class _PlanCard extends StatelessWidget {
-  final PlanItem item;
-  final VoidCallback onToggle;
-  const _PlanCard({required this.item, required this.onToggle});
-
+  final String day; final String name; final String time; final String note; final String status; final bool highlight;
+  const _PlanCard({required this.day, required this.name, required this.time, required this.note, required this.status, required this.highlight});
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final bg = highlight ? theme.colorScheme.primary : null;
+    final fg = highlight ? (theme.brightness == Brightness.dark ? const Color(0xFF130F26) : Colors.white) : theme.colorScheme.onSurface;
+    final sub = highlight ? fg.withValues(alpha: 0.75) : theme.colorScheme.onSurfaceVariant;
     return Card(
-      child: Padding(
-        padding: EdgeInsets.all(14.w),
-        child: Row(
-          children: [
-            Container(
-              width: 44.w,
-              height: 44.w,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: item.isPosted ? const Color(0xFF7EE081).withValues(alpha: 0.18) : const Color(0xFFA898FF).withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: Text(item.day.substring(0, 2).toUpperCase(), style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: item.isPosted ? const Color(0xFF7EE081) : const Color(0xFFA898FF))),
-            ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(item.focus, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-                  SizedBox(height: 4.h),
-                  Row(children: [
-                    Icon(Icons.schedule, size: 14.sp, color: const Color(0xFFB3ACD6)),
-                    SizedBox(width: 4.w),
-                    Flexible(child: Text('Best time: ${item.bestTime}', style: theme.textTheme.bodySmall, overflow: TextOverflow.ellipsis)),
-                  ]),
-                ],
-              ),
-            ),
-            SizedBox(width: 8.w),
-            TextButton(
-              onPressed: onToggle,
-              child: Text(item.isPosted ? 'Posted' : 'Mark'),
-            ),
-          ],
-        ),
-      ),
+      color: bg,
+      child: InkWell(borderRadius: BorderRadius.circular(22.r), onTap: () => context.push('/planned/${day.toLowerCase()}'), child: Padding(padding: EdgeInsets.all(16.w), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('$day · $time · ${status == 'Due today' ? 'Not posted' : status}', style: theme.textTheme.bodySmall?.copyWith(color: sub, fontWeight: FontWeight.w700)),
+        SizedBox(height: 6.h),
+        Text(name, style: theme.textTheme.titleMedium?.copyWith(color: fg, fontSize: 17.sp)),
+        SizedBox(height: 4.h),
+        Text(note, style: theme.textTheme.bodySmall?.copyWith(color: sub)),
+        if (status == 'Due today') ...[SizedBox(height: 10.h), Container(padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h), decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(999.r)), child: Text('Due today', style: theme.textTheme.bodySmall?.copyWith(color: fg, fontWeight: FontWeight.w700)))],
+      ]))),
     );
   }
 }
