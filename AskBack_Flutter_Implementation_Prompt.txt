@@ -1,0 +1,491 @@
+# AskBack — Flutter Implementation Prompt (Local-First → Firebase-ready)
+
+## 1. Product summary
+
+Build **AskBack**, a mobile app for content creators that turns **repeat questions in post comments** into **ranked content ideas**, each with:
+
+- hooks
+- timed scripts
+- captions (multi-language)
+- plan/schedule
+- teleprompter
+- shareable story cards
+
+**Persona / sample user:** Tom (`tom.creates`) — food, travel, fitness creator (India-focused, EN + Hindi + Hinglish).
+
+**Architecture rule:** **Local-first**. All data lives on device (Hive or Isar). Design models and repositories so Firebase (Auth + Firestore + Storage) can be plugged in later without rewriting UI.
+
+**Platforms:** iOS + Android. Flutter 3.24+, Material 3, null-safety.
+
+**Reference UI:** Tom Violet theme (dark default + light mode). No mic/camera/gear examples — use food, travel, and fitness only.
+
+---
+
+## 2. Design system (Tom Violet + Light)
+
+### Dark (default)
+
+| Token   | Hex       |
+|---------|-----------|
+| bg      | `#0B0914` |
+| surface | `#221C40` |
+| ink     | `#130F26` |
+| text    | `#F4F2FF` |
+| muted   | `#B3ACD6` |
+| accent  | `#C4B5FF` |
+| coral   | `#FFB38A` |
+| border  | `#4A4175` |
+
+### Light
+
+| Token       | Hex       |
+|-------------|-----------|
+| bg          | `#F5F3FB` |
+| surface     | `#FFFFFF` |
+| ink / text  | `#1A1530` |
+| muted       | `#6B6490` |
+| accent      | `#6B4CE6` |
+| coral       | `#E07A4A` |
+| border      | `#DDD6F3` |
+
+### Typography
+
+- Display / titles: **Bricolage Grotesque** (700/800) — use `google_fonts`
+- Body / UI: **Inter** (400/500/600/700)
+
+### Components
+
+- Phone-like vertical flow; primary CTA: full-width pill height ~48–54, accent fill
+- Secondary: outline border
+- Cards: radius 20–26, surface fill
+- Chips: radius 12–14, selected = accent fill
+- Bottom nav (5 tabs): Today | Ideas | Plan | Insights | Me — active item uses accent pill
+- Theme toggle (system / light / dark) persisted locally
+
+---
+
+## 3. Core domain models (Dart)
+
+Use `freezed` + `json_serializable`. All IDs are `String` (UUID v4).
+
+```dart
+enum Platform { instagram, youtube, tiktok }
+enum Language { en, hi, hinglish, ta, other }
+enum PlanStatus { scheduled, posted, skipped }
+enum SubscriptionTier { free, monthly, yearly }
+
+class UserProfile {
+  String id;
+  String name;          // "Tom"
+  String handle;        // "tom.creates"
+  String? email;
+  String? focusTags;    // "Food, travel, fitness"
+  bool isPro;
+  SubscriptionTier tier;
+  bool remindersEnabled;
+  ThemeMode themeMode;  // system / light / dark
+  List<Language> outputLanguages; // default [en, hi]
+  DateTime createdAt;
+  DateTime updatedAt;
+}
+
+class ConnectedAccount {
+  String id;
+  Platform platform;
+  String username;
+  bool connected;
+  DateTime? connectedAt;
+}
+
+class RawComment {
+  String id;
+  String? postId;
+  String author;
+  String text;
+  Language? detectedLanguage;
+  bool isSpam;
+  String? spamReason;
+  DateTime? commentedAt;
+}
+
+class PostRef {
+  String id;
+  Platform? platform;
+  String? url;
+  String title; // e.g. "Paneer bhurji reel"
+  DateTime? publishedAt;
+}
+
+class TopicIdea {
+  String id;
+  String name;              // "15-min weeknight dinner"
+  String category;          // Food | Travel | Fitness | Other
+  int askCount;
+  List<String> sampleCommentIds;
+  List<String> hooks;       // 2+ hooks
+  String script;            // timed beats text
+  Map<Language, String> captions;
+  String sourcePostId;
+  DateTime createdAt;
+  bool savedToPlan;
+}
+
+class PlanItem {
+  String id;
+  String topicId;
+  int dayOfWeek;            // 0 = Mon … 6 = Sun
+  TimeOfDay? suggestedTime;
+  String? note;
+  PlanStatus status;
+  DateTime? postedAt;
+}
+
+class AnalysisRun {
+  String id;
+  DateTime ranAt;
+  int commentsScanned;
+  int spamRemoved;
+  int topicCount;
+  List<Language> languagesFound;
+  List<String> topicIds;
+}
+
+class ShareCardConfig {
+  String topicId;
+  int colorIndex; // violet / coral / ink
+}
+
+class CollabLink {
+  String id;
+  String topicId;
+  String token;
+  DateTime expiresAt;
+  String access; // view_only
+}
+```
+
+Persist with **Hive** or **Isar**. One box/collection per aggregate. Repositories abstract read/write so Firebase can replace the implementation later.
+
+---
+
+## 4. App structure (folders)
+
+```
+lib/
+  main.dart
+  app.dart
+  core/
+    theme/
+    routing/
+    constants/
+    utils/          // uuid, dates, spam heuristics
+  data/
+    local/          // hive adapters / isar collections
+    repositories/   // interfaces + local impl
+    seed/           // dummy real-world data
+  domain/
+    models/
+    services/       // analyse, language detect, best-time, script builder
+  features/
+    onboarding/
+    auth/           // local guest + email stub
+    connect/
+    today/
+    ideas/
+    plan/
+    insights/
+    collab/
+    account/
+    prompter/
+    share_card/
+  l10n/             // optional later
+```
+
+State management: **Riverpod** (or Bloc). Navigation: **go_router**.
+
+---
+
+## 5. Navigation & screens (exact flows)
+
+### Tabs (shell)
+
+1. **Today**
+2. **Ideas**
+3. **Plan**
+4. **Insights**
+5. **Me**
+
+### Stack / modal screens
+
+- Splash → Onboarding (3 slides) → Sign in (email stub + Continue as guest)
+- Connect accounts (Instagram, YouTube, TikTok toggles — simulated OAuth)
+- Add comments (URL field + multiline paste)
+- Loading / analysing (progress + stats)
+- Spam review (list filtered comments, restore)
+- Idea detail (hooks A/B, sample comments)
+- Script editor (language chips EN/HI/Hinglish, edit script + caption)
+- Teleprompter (slow/normal/fast auto-scroll)
+- Share card (color variants, save image to gallery / share)
+- A/B hook test setup
+- Schedule idea (day chips + suggested time + note)
+- Planned post detail (mark posted)
+- Shoot-day batch checklist
+- Notifications settings
+- History
+- Language mix chart
+- Editor brief
+- Share idea link
+- Output language defaults
+- Reply templates
+- Edit profile
+- Go Pro (₹499/mo, ₹4999/yr — local flag only)
+- Help & privacy
+- Erase all data (confirm)
+
+Back stack: non-tab screens push; tabs reset stack.
+
+---
+
+## 6. Feature specs (precise behavior)
+
+### 6.1 Onboarding
+
+- Splash 2s → onboard slides:
+  1. Real comments: “recipe please 🙏”, “which city is this?”, “gym routine share karo”
+  2. Clustered topics: weeknight dinner / Goa itinerary / beginner workout
+  3. Outputs: Hook · Script · Caption · Plan
+- Skip or Get started → Sign in
+- Guest: create local `UserProfile` name “Tom”, handle “tom.creates”
+
+### 6.2 Connect & analyse
+
+- Toggle connect/disconnect for IG / YT / TikTok (local flags only; no real OAuth yet)
+- **Add comments:**
+  - Optional post link (validate Instagram reel/p, YouTube watch/shorts, youtu.be)
+  - Paste comments one-per-line
+- **Analyse pipeline (local service):**
+  1. Split lines → `RawComment`
+  2. Spam heuristics: promo/crypto/follow-for-follow/emoji-only → `isSpam`
+  3. Naive language detect: Devanagari → hi; mixed Latin+Hindi words → hinglish; else en
+  4. Cluster by keyword groups (food/recipe, goa/itinerary/travel, workout/gym/beginner) into `TopicIdea`
+  5. Generate 2 hooks + timed script + captions per language in `outputLanguages`
+  6. Save `AnalysisRun` + topics
+- Loading UI: progress bar, counts (scanned, spam removed, clusters, languages)
+- Spam review screen: list removed, allow restore then re-cluster optional
+
+**Seed topics (if empty after first analyse or for demo):**
+
+1. **15-min weeknight dinner** — Food — 12 asks — source “Paneer bhurji reel”  
+   Comments: recipe please, full recipe with measurements, which oil  
+2. **Goa 3-day itinerary** — Travel — 8 asks — “Beach day + Old Goa”  
+3. **Beginner home workout** — Fitness — 6 asks — no equipment  
+
+**Do not use mic/camera/gear examples.**
+
+### 6.3 Today
+
+- If no connections and no pasted data: empty state + connect / paste CTAs
+- Else: ranked cards by `askCount`, top card accent-highlighted
+- Actions: Fetch new comments (→ Add), Notifications
+
+### 6.4 Ideas
+
+- List sorted by askCount; filter chips All / Food / Travel / Fitness
+- Detail: hooks as chips, sample comments, Open script, Add to plan
+- Script: language chips switch caption map; editable script text
+- Prompter: large text, speed 0.6 / 1.2 / 2.0 scroll factors, play/pause
+- Share card: render `RepaintBoundary` → PNG (accent/coral/ink backgrounds)
+- A/B test: store two hooks, “start 48h test” sets local timestamps (no real metrics yet)
+
+### 6.5 Plan
+
+- Week list Mon–Sun; items show day, time, status
+- **Best time suggestion (local heuristic):** food → 19:30–20:30 IST; travel → 18:00; fitness → 08:00 — show explanation copy
+- Schedule: day chips, optional note, save `PlanItem`
+- Planned detail: mark posted → status posted + timestamp
+- Batch checklist: all non-posted plan items; export scripts as single text/PDF (printing or share text)
+- Notifications settings: post reminders, weekly digest, comment spike (store booleans; use `flutter_local_notifications` for local schedule if time permits)
+
+### 6.6 Insights
+
+- Range chips 7 / 30 days (filter `AnalysisRun` / topics by date)
+- Stats: comments read, unique asks
+- Topic cards with category badges
+- Language mix: % bars from comment language field
+- History: list analysis runs → tap opens Ideas filtered to that run
+
+### 6.7 Collab (new)
+
+- **Editor brief:** title, hook, shot list (derived from script beats), caption → copy to clipboard / share text
+- **Share link:** generate token, store `CollabLink` expiry 14 days; show `askback.app/i/{token}` as copyable string (deep link optional later)
+- **Output languages:** multi-select defaults on profile
+- **Reply templates:** 3–5 canned replies EN/HI for “making this next”; copy to clipboard
+
+### 6.8 Account
+
+- Me: name, handle, plan badge, cards to Pro / Edit / Accounts / Appearance / Help
+- Edit profile fields
+- Go Pro: toggle `isPro` + tier locally; show ₹499 / ₹4999
+- Help: static cards (comments source, no password, export/erase)
+- Erase: wipe all local boxes + return to onboarding
+- Sign out: clear session flag, keep data or clear per product choice (default: keep data, return to login)
+
+---
+
+## 7. Local storage & Firebase migration path
+
+### Phase 1 (now)
+
+- Hive or Isar for all models
+- `SharedPreferences` for theme, onboarding_seen, session
+- Repositories:
+
+```dart
+abstract class TopicRepository {
+  Future<List<TopicIdea>> getAll();
+  Future<void> upsert(TopicIdea t);
+  // ...
+}
+class LocalTopicRepository implements TopicRepository { ... }
+```
+
+### Phase 2 (later — do not implement now, only design for it)
+
+- Firebase Auth (email + anonymous guest)
+- Firestore collections mirroring models under `users/{uid}/...`
+- Storage for share-card PNGs
+- Same repository interfaces; swap implementation behind Riverpod overrides
+- Conflict policy: last-write-wins with `updatedAt`
+
+---
+
+## 8. Seed & demo mode
+
+On first launch after guest/sign-in, if no topics:
+
+- Seed the 3 real-world topics + sample comments + one analysis run + one plan item (Mon dinner)
+- Provide **Reset demo data** in Me (debug) or after erase
+
+### Sample seed content (use these strings)
+
+**Topic 1 — 15-min weeknight dinner**
+
+- Category: Food  
+- Ask count: 12  
+- Source post: Paneer bhurji reel  
+- Sample comments:  
+  - “recipe please 🙏”  
+  - “plzz full recipe with measurements”  
+  - “which oil did you use?”  
+- Hook A: “You keep asking for the recipe. Here it is in under 15 minutes.”  
+- Hook B: “Busy weeknight? This paneer bhurji is done before the rice.”  
+- Script:  
+  ```
+  0-3s: Say the hook — “You asked for the recipe.”
+  3-8s: Show ingredients on the counter.
+  8-20s: Cook steps: onions → spices → paneer → finish.
+  20-28s: Plate and taste.
+  28-30s: “Save this for busy weeknights.”
+  ```
+- Caption EN: “15-min paneer bhurji you kept asking for 🍳 Full steps in the reel #weeknightdinner #indianfood”
+
+**Topic 2 — Goa 3-day itinerary**
+
+- Category: Travel  
+- Ask count: 8  
+- Sample comments:  
+  - “Goa me kahan stay kiya?”  
+  - “3 day itinerary share karo”  
+- Hooks + short timed script for beach + Old Goa day split
+
+**Topic 3 — Beginner home workout**
+
+- Category: Fitness  
+- Ask count: 6  
+- Sample comments:  
+  - “is this beginner friendly?”  
+  - “how many days a week?”  
+- No-equipment living-room routine script
+
+---
+
+## 9. Packages (suggested)
+
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.x
+  go_router: ^14.x
+  google_fonts: ^6.x
+  freezed_annotation: ^2.x
+  json_annotation: ^4.x
+  hive_flutter: ^1.x   # or isar
+  uuid: ^4.x
+  intl: ^0.19.x
+  path_provider: ^2.x
+  share_plus: ^10.x
+  gal: ^2.x              # save images
+  flutter_local_notifications: ^17.x
+  collection: ^1.x
+
+dev_dependencies:
+  freezed: ^2.x
+  json_serializable: ^6.x
+  build_runner: ^2.x
+  hive_generator: ^2.x
+```
+
+---
+
+## 10. Non-functional requirements
+
+- Offline-only network in Phase 1 (no API calls)
+- 60fps scrolling; prompter uses efficient scroll controller
+- Accessibility: semantic labels on nav and primary buttons
+- No real OAuth, no real payments, no scraping
+- All UI chrome in English; content samples include Hindi/Hinglish where specified
+- Target min SDK: Android 24+, iOS 13+
+
+---
+
+## 11. Acceptance checklist
+
+- [ ] Dark + light theme switch persists
+- [ ] Guest login creates Tom profile
+- [ ] Paste comments → analyse → topics ranked without mic/gear content
+- [ ] Spam filter separates promo comments
+- [ ] Idea → script → prompter → share card PNG
+- [ ] Plan week + mark posted
+- [ ] Insights language bars + history
+- [ ] Collab brief copy + fake share link
+- [ ] Pro flag + erase data works
+- [ ] Repositories are interface-based for future Firebase
+
+---
+
+## 12. Implementation order
+
+1. Theme + shell + routing + local profile  
+2. Models + Hive/Isar + seed  
+3. Onboarding + sign-in guest  
+4. Add comments + analyse service + Today/Ideas  
+5. Script, prompter, share card  
+6. Plan + notifications flags  
+7. Insights + history  
+8. Collab screens  
+9. Account, Pro, erase  
+10. Polish empty states + edge cases  
+
+---
+
+## 13. Explicit exclusions
+
+- Do **not** implement real Instagram/YouTube/TikTok OAuth in Phase 1  
+- Do **not** call Firebase in Phase 1  
+- Do **not** use mic, camera, lighting, or gear-related sample content  
+- Do **not** scrape the web; only pasted text and seeded data  
+
+---
+
+Implement the complete Flutter app following this spec. Prefer clean architecture, small widgets, and repository interfaces. Use the real-world food/travel/fitness dummy data only.

@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AskBack · Tom Violet · All Use-Case Flows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* —— Dark (default, Tom Violet) —— */
+  :root, [data-theme="dark"] {
+    --bg: #0B0914;
+    --surface: #221C40;
+    --ink: #130F26;
+    --txt: #F4F2FF;
+    --muted: #B3ACD6;
+    --accent: #C4B5FF;
+    --coral: #FFB38A;
+    --border: #4A4175;
+    --nav-inactive: #B3ACD6;
+    --header-bg: rgba(11,9,20,0.92);
+    --phone-rim: #3A3360;
+    --success: #8CE0B5;
+    --warning: #F5D07A;
+  }
+  /* —— Light mode —— */
+  [data-theme="light"] {
+    --bg: #F5F3FB;
+    --surface: #FFFFFF;
+    --ink: #130F26;
+    --txt: #1A1530;
+    --muted: #6B6490;
+    --accent: #6B4CE6;
+    --coral: #E07A4A;
+    --border: #DDD6F3;
+    --nav-inactive: #8A84A8;
+    --header-bg: rgba(245,243,251,0.94);
+    --phone-rim: #C8C0E0;
+    --success: #1A7A4C;
+    --warning: #B8860B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--txt);
+    font: 14px/1.45 Inter, system-ui, sans-serif;
+    min-height: 100vh;
+    transition: background 0.2s, color 0.2s;
+  }
+  header.board-header {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center;
+  }
+  header h1 {
+    font-family: 'Bricolage Grotesque', Inter, sans-serif;
+    font-size: 20px; font-weight: 800; letter-spacing: -0.02em;
+  }
+  header h1 span { color: var(--accent); }
+  header p { color: var(--muted); font-size: 13px; }
+  .header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; }
+  .theme-toggle {
+    display: flex; align-items: center; gap: 0;
+    border: 1px solid var(--border); border-radius: 999px; overflow: hidden;
+  }
+  .theme-toggle button {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 8px 14px; font: 600 12px/1 Inter, system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .theme-toggle button.active {
+    background: var(--accent); color: #fff;
+  }
+  [data-theme="dark"] .theme-toggle button.active { color: var(--ink); }
+
+  .flow-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .flow-tabs button {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font: 600 12px/1 Inter, system-ui, sans-serif;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .flow-tabs button:hover { border-color: var(--accent); color: var(--txt); }
+  .flow-tabs button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  [data-theme="dark"] .flow-tabs button.active { color: var(--ink); }
+
+  main { padding: 28px; max-width: 1680px; margin: 0 auto; }
+  .flow-section { display: none; }
+  .flow-section.active { display: block; }
+  .flow-meta {
+    margin-bottom: 20px;
+    display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: baseline;
+  }
+  .flow-meta h2 {
+    font-family: 'Bricolage Grotesque', Inter, sans-serif;
+    font-size: 22px; font-weight: 800;
+  }
+  .flow-meta p { color: var(--muted); max-width: 680px; }
+  .flow-meta .steps {
+    font-size: 12px; color: var(--accent); font-weight: 600;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+
+  .phones { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .phone-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .phone-label {
+    font-size: 12px; font-weight: 600; color: var(--muted);
+    text-align: center; letter-spacing: 0.02em;
+  }
+  .phone {
+    width: 320px; height: 692px;
+    background: var(--ink);
+    border-radius: 36px;
+    border: 2px solid var(--phone-rim);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(196,181,255,0.08);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  [data-theme="light"] .phone {
+    background: #FFFFFF;
+    box-shadow: 0 16px 40px rgba(19,15,38,0.12), inset 0 0 0 1px rgba(107,76,230,0.06);
+  }
+  .status {
+    height: 28px; padding: 6px 18px 0;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    flex-shrink: 0;
+  }
+  [data-theme="light"] .status { color: #8A84A8; }
+  .status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  .app-body {
+    flex: 1; min-height: 0; overflow-y: auto;
+    padding: 8px 16px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+    color: var(--txt);
+  }
+  [data-theme="dark"] .app-body { color: #F4F2FF; }
+  [data-theme="light"] .app-body { color: #1A1530; }
+  .app-body > * { flex-shrink: 0; }
+
+  .top-bar { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+  .top-bar .back {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--border); background: transparent;
+    color: inherit; font-size: 16px; cursor: default;
+    display: grid; place-items: center;
+  }
+  .top-bar .title-note {
+    font-family: 'Bricolage Grotesque', Inter, sans-serif;
+    font-weight: 800; font-size: 15px;
+  }
+
+  h1.screen-title {
+    font-family: 'Bricolage Grotesque', Inter, sans-serif;
+    font-size: 26px; line-height: 1.15; font-weight: 800;
+    margin: 4px 0 2px;
+  }
+  .sub { color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+  .splash {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px;
+    text-align: center; padding: 24px;
+  }
+  .splash .logo {
+    font-family: 'Bricolage Grotesque', Inter, sans-serif;
+    font-size: 36px; font-weight: 800; color: var(--accent);
+  }
+  .splash .tag { color: var(--muted); font-size: 14px; }
+
+  .big-block {
+    border-radius: 22px; padding: 20px 18px;
+    font-family: 'Bricolage Grotesque', Inter, sans-serif;
+    font-weight: 800; font-size: 17px; line-height: 1.35;
+    white-space: pre-line;
+  }
+  .big-block.lime { background: var(--accent); color: #fff; }
+  [data-theme="dark"] .big-block.lime { color: var(--ink); }
+  .big-block.coral { background: var(--coral); color: #fff; }
+  [data-theme="dark"] .big-block.coral { color: var(--ink); }
+  .big-block.surf {
+    background: var(--surface); color: inherit;
+    border: 1px solid var(--border);
+  }
+  [data-theme="dark"] .big-block.surf {
+    background: #221C40; color: #F4F2FF; border-color: transparent;
+  }
+
+  .card {
+    border-radius: 20px; padding: 14px 16px;
+    background: var(--surface);
+    display: flex; flex-direction: column; gap: 4px;
+    text-align: left;
+    border: 1px solid var(--border);
+  }
+  [data-theme="dark"] .card {
+    background: #221C40; border-color: transparent; color: #F4F2FF;
+  }
+  .card.highlight {
+    background: var(--accent); color: #fff; border-color: transparent;
+  }
+  [data-theme="dark"] .card.highlight { color: var(--ink); }
+  .card.highlight .tag, .card.highlight .desc {
+    color: rgba(255,255,255,0.75);
+  }
+  [data-theme="dark"] .card.highlight .tag,
+  [data-theme="dark"] .card.highlight .desc { color: rgba(19,15,38,0.7); }
+  .card .tag {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .card .title { font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .card .desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .card .meta-row {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;
+  }
+  .badge {
+    font-size: 10px; font-weight: 700; padding: 3px 8px;
+    border-radius: 999px; background: rgba(107,76,230,0.12); color: var(--accent);
+  }
+  [data-theme="dark"] .badge { background: rgba(196,181,255,0.15); color: #C4B5FF; }
+  .badge.green { background: rgba(140,224,181,0.2); color: var(--success); }
+  .badge.warn { background: rgba(245,208,122,0.25); color: var(--warning); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 36px; padding: 0 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: transparent;
+    color: inherit; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center;
+  }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  [data-theme="dark"] .chip.on { color: var(--ink); }
+
+  .field-label { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .field, .area {
+    width: 100%; border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; background: var(--surface); color: inherit;
+    font: 14px/1.4 Inter, system-ui, sans-serif;
+  }
+  [data-theme="dark"] .field, [data-theme="dark"] .area {
+    background: #221C40; color: #F4F2FF;
+  }
+  .area { min-height: 100px; resize: none; white-space: pre-line; }
+
+  .actions { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 8px; }
+  .btn {
+    min-height: 48px; border-radius: 24px; border: 0;
+    font: 700 14px/1 Inter, system-ui, sans-serif;
+    cursor: default; display: grid; place-items: center;
+  }
+  .btn.pri { background: var(--accent); color: #fff; }
+  [data-theme="dark"] .btn.pri { color: var(--ink); }
+  .btn.sec {
+    background: transparent; border: 1px solid var(--border); color: inherit;
+  }
+
+  .nav {
+    height: 64px; border-top: 1px solid var(--border);
+    display: flex; background: var(--ink); flex-shrink: 0;
+  }
+  [data-theme="light"] .nav { background: #FFFFFF; }
+  .nav .item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px;
+    font-size: 10px; font-weight: 600; color: var(--nav-inactive);
+  }
+  .nav .item.active .pill {
+    background: var(--accent); color: #fff;
+    padding: 4px 10px; border-radius: 999px;
+  }
+  [data-theme="dark"] .nav .item.active .pill { color: var(--ink); }
+  .nav .item .pill { padding: 4px 10px; }
+
+  .script-box {
+    background: var(--surface); border-radius: 16px;
+    padding: 14px; font-size: 12px; line-height: 1.55;
+    white-space: pre-line; border: 1px solid var(--border);
+    max-height: 180px; overflow-y: auto;
+  }
+  [data-theme="dark"] .script-box {
+    background: #221C40; border-color: transparent; color: #F4F2FF;
+  }
+
+  .progress {
+    height: 6px; border-radius: 999px; background: var(--border); overflow: hidden;
+  }
+  .progress > span {
+    display: block; height: 100%; border-radius: 999px; background: var(--accent);
+  }
+
+  .row-stat {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 12px;
+  }
+  [data-theme="dark"] .stat { background: #221C40; border-color: transparent; }
+  .stat .n {
+    font-family: 'Bricolage Grotesque', Inter, sans-serif;
+    font-size: 22px; font-weight: 800;
+  }
+  .stat .l { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .comment-list { display: flex; flex-direction: column; gap: 8px; }
+  .comment {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 12px; font-size: 12px; line-height: 1.4;
+  }
+  [data-theme="dark"] .comment { background: #221C40; border-color: transparent; }
+  .comment .who { font-weight: 700; margin-bottom: 2px; }
+  .comment .when { color: var(--muted); font-size: 10px; }
+
+  .lang-chip { font-size: 11px; opacity: 0.85; }
+
+  .legend {
+    margin-top: 36px; padding: 20px 24px;
+    background: var(--surface); border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+  .legend h3 {
+    font-family: 'Bricolage Grotesque', Inter, sans-serif;
+    font-size: 16px; margin-bottom: 10px;
+  }
+  .legend ul { list-style: none; display: grid; gap: 6px; }
+  .legend li { color: var(--muted); font-size: 13px; }
+  .legend li strong { color: var(--txt); font-weight: 600; }
+
+  footer {
+    text-align: center; padding: 24px; color: var(--muted); font-size: 12px;
+  }
+  .new-tag {
+    display: inline-block; font-size: 9px; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    background: var(--coral); color: #fff; padding: 2px 6px;
+    border-radius: 4px; margin-left: 6px; vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<header class="board-header">
+  <div>
+    <h1>AskBack · <span>Tom Violet</span></h1>
+    <p>All use-case flows · Light + dark · Real-world dummy data</p>
+  </div>
+  <div class="header-actions">
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" id="btnDark" class="active">Dark</button>
+      <button type="button" id="btnLight">Light</button>
+    </div>
+    <nav class="flow-tabs" id="flowTabs">
+      <button class="active" data-flow="onboarding">1. Onboarding</button>
+      <button data-flow="connect">2. Connect &amp; Analyse</button>
+      <button data-flow="ideas">3. Ideas → Script</button>
+      <button data-flow="plan">4. Plan &amp; Post</button>
+      <button data-flow="insights">5. Insights</button>
+      <button data-flow="collab">6. Collab &amp; Languages <span class="new-tag">New</span></button>
+      <button data-flow="account">7. Account &amp; Pro</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ========== 1. ONBOARDING ========== -->
+  <section class="flow-section active" id="flow-onboarding">
+    <div class="flow-meta">
+      <div>
+        <div class="steps">Flow 01 · 4 screens</div>
+        <h2>Onboarding &amp; first entry</h2>
+      </div>
+      <p>Splash → value slides → sign-in. Real comment patterns from food, travel, and fitness creators — not gear lists.</p>
+    </div>
+    <div class="phones">
+      <div class="phone-wrap">
+        <div class="phone-label">Splash</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="splash">
+            <div class="logo">AskBack</div>
+            <div class="tag">Comments → content ideas</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Onboard · Slide 1</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <h1 class="screen-title">Your audience already told you what to post</h1>
+            <p class="sub">Repeat questions in comments are content ideas waiting to be made.</p>
+            <div class="big-block lime">“recipe please 🙏”
+“which city is this?”
+“gym routine share karo”</div>
+            <div class="actions">
+              <div class="btn pri">Next</div>
+              <div class="btn sec">Skip</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Onboard · Slide 2</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <h1 class="screen-title">We group the same ask</h1>
+            <p class="sub">Spam is filtered. Similar questions become ranked topics.</p>
+            <div class="big-block coral">1. 15-min weeknight dinners
+2. Goa itinerary (3 days)
+3. Beginner home workout</div>
+            <div class="actions">
+              <div class="btn pri">Next</div>
+              <div class="btn sec">Skip</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Onboard · Slide 3</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <h1 class="screen-title">Leave with a script</h1>
+            <p class="sub">Every idea ships with a hook, timed script, caption, and language variants.</p>
+            <div class="big-block surf">Hook
+Script
+Caption
+Plan</div>
+            <div class="actions">
+              <div class="btn pri">Get started</div>
+              <div class="btn sec">Skip</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Sign in</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <h1 class="screen-title">Sign in</h1>
+            <p class="sub">Use your email or continue as a guest.</p>
+            <div>
+              <div class="field-label">Email</div>
+              <div class="field">tom@example.com</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Continue</div>
+              <div class="btn sec">Continue as guest</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 2. CONNECT & ANALYSE ========== -->
+  <section class="flow-section" id="flow-connect">
+    <div class="flow-meta">
+      <div>
+        <div class="steps">Flow 02 · 6 screens</div>
+        <h2>Connect accounts &amp; analyse comments</h2>
+      </div>
+      <p>Connect Instagram / YouTube / TikTok, or paste a reel link and comments. Spam filter + language detect. Today home fills with ranked real asks.</p>
+    </div>
+    <div class="phones">
+      <div class="phone-wrap">
+        <div class="phone-label">Connect accounts</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <h1 class="screen-title">Connect accounts</h1>
+            <p class="sub">You sign in on each platform’s own page. We never see your password.</p>
+            <div class="card">
+              <div class="tag">Not connected</div>
+              <div class="title">Instagram</div>
+              <div class="desc">Reels &amp; post comments</div>
+            </div>
+            <div class="card">
+              <div class="tag">Not connected</div>
+              <div class="title">YouTube</div>
+              <div class="desc">Shorts &amp; video comments</div>
+            </div>
+            <div class="card">
+              <div class="tag">Not connected</div>
+              <div class="title">TikTok <span class="new-tag">New</span></div>
+              <div class="desc">Video comments</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Done</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Today · empty</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><span class="title-note">AskBack</span></div>
+            <h1 class="screen-title">Hi, Tom</h1>
+            <p class="sub">Connect an account or paste comments to see what viewers want next.</p>
+            <div class="card">
+              <div class="tag">Not connected</div>
+              <div class="title">Instagram</div>
+            </div>
+            <div class="card">
+              <div class="tag">Not connected</div>
+              <div class="title">YouTube</div>
+            </div>
+            <div class="actions">
+              <div class="btn sec">Paste comments or a link</div>
+            </div>
+          </div>
+          <div class="nav">
+            <div class="item active"><span class="pill">Today</span></div>
+            <div class="item"><span class="pill">Ideas</span></div>
+            <div class="item"><span class="pill">Plan</span></div>
+            <div class="item"><span class="pill">Insights</span></div>
+            <div class="item"><span class="pill">Me</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Add comments</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Add comments</h1>
+            <p class="sub">Paste a post link, or the comments themselves (one per line).</p>
+            <div>
+              <div class="field-label">Post link</div>
+              <div class="field">instagram.com/reel/C9xK2mPq</div>
+            </div>
+            <div>
+              <div class="field-label">Comments</div>
+              <div class="area">recipe please 🙏
+plzz full recipe
+which oil did you use?
+Goa me kahan stay kiya?
+3 day itinerary share karo
+is this beginner friendly?
+how many days a week?</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Analyse</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Loading + filter</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body" style="justify-content:center;gap:16px;">
+            <h1 class="screen-title" style="text-align:center;">Reading comments</h1>
+            <p class="sub" style="text-align:center;">Removing spam, detecting language, grouping repeat requests…</p>
+            <div class="progress"><span style="width:68%"></span></div>
+            <div class="row-stat">
+              <div class="stat"><div class="n">214</div><div class="l">Comments scanned</div></div>
+              <div class="stat"><div class="n">18</div><div class="l">Spam removed</div></div>
+            </div>
+            <div class="row-stat">
+              <div class="stat"><div class="n">3</div><div class="l">Topic clusters</div></div>
+              <div class="stat"><div class="n">HI + EN</div><div class="l">Languages</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Today · ready</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><span class="title-note">AskBack</span></div>
+            <h1 class="screen-title">Make this next</h1>
+            <p class="sub">Top requests from your last 3 posts</p>
+            <div class="card highlight">
+              <div class="tag">12 people asked</div>
+              <div class="title">15-min weeknight dinner</div>
+              <div class="desc">“recipe please 🙏” · Paneer bhurji reel</div>
+              <div class="meta-row"><span class="badge">Food</span><span class="badge">HI + EN</span></div>
+            </div>
+            <div class="card">
+              <div class="tag">8 people asked</div>
+              <div class="title">Goa 3-day itinerary</div>
+              <div class="desc">Beach day + Old Goa · Travel vlog</div>
+            </div>
+            <div class="card">
+              <div class="tag">6 people asked</div>
+              <div class="title">Beginner home workout</div>
+              <div class="desc">No equipment · Fitness series</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Fetch new comments</div>
+              <div class="btn sec">Notifications</div>
+            </div>
+          </div>
+          <div class="nav">
+            <div class="item active"><span class="pill">Today</span></div>
+            <div class="item"><span class="pill">Ideas</span></div>
+            <div class="item"><span class="pill">Plan</span></div>
+            <div class="item"><span class="pill">Insights</span></div>
+            <div class="item"><span class="pill">Me</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Spam review <span class="new-tag">New</span></div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Filtered out</h1>
+            <p class="sub">18 comments marked as spam or promo. Restore any that look real.</p>
+            <div class="comment-list">
+              <div class="comment">
+                <div class="who">@promo.deals91</div>
+                Check my bio for free followers!!!
+                <div class="when">Removed · promo pattern</div>
+              </div>
+              <div class="comment">
+                <div class="who">@crypto_pump_xx</div>
+                DM for signals 🚀
+                <div class="when">Removed · scam pattern</div>
+              </div>
+              <div class="comment">
+                <div class="who">@random.bot.22</div>
+                Nice 🔥🔥🔥
+                <div class="when">Removed · low-signal emoji only</div>
+              </div>
+            </div>
+            <div class="actions">
+              <div class="btn sec">Restore selected</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 3. IDEAS → SCRIPT ========== -->
+  <section class="flow-section" id="flow-ideas">
+    <div class="flow-meta">
+      <div>
+        <div class="steps">Flow 03 · 6 screens</div>
+        <h2>Ideas → hook → script → prompter → share card</h2>
+      </div>
+      <p>Core loop with real creator topics: food recipe, travel itinerary, fitness routine. Includes A/B hook test and multi-language caption.</p>
+    </div>
+    <div class="phones">
+      <div class="phone-wrap">
+        <div class="phone-label">Ideas list</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <h1 class="screen-title">Ideas</h1>
+            <p class="sub">Ranked by how many people asked</p>
+            <div class="chips" style="margin-bottom:4px;">
+              <span class="chip on">All</span>
+              <span class="chip">Food</span>
+              <span class="chip">Travel</span>
+              <span class="chip">Fitness</span>
+            </div>
+            <div class="card highlight">
+              <div class="tag">12 people asked</div>
+              <div class="title">15-min weeknight dinner</div>
+              <div class="desc">“recipe please 🙏” · Paneer bhurji reel</div>
+            </div>
+            <div class="card">
+              <div class="tag">8 people asked</div>
+              <div class="title">Goa 3-day itinerary</div>
+              <div class="desc">“Goa me kahan stay kiya?”</div>
+            </div>
+            <div class="card">
+              <div class="tag">6 people asked</div>
+              <div class="title">Beginner home workout</div>
+              <div class="desc">“is this beginner friendly?”</div>
+            </div>
+          </div>
+          <div class="nav">
+            <div class="item"><span class="pill">Today</span></div>
+            <div class="item active"><span class="pill">Ideas</span></div>
+            <div class="item"><span class="pill">Plan</span></div>
+            <div class="item"><span class="pill">Insights</span></div>
+            <div class="item"><span class="pill">Me</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Idea detail · Hooks</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">15-min weeknight dinner</h1>
+            <p class="sub">12 people asked on “Paneer bhurji reel”</p>
+            <div class="chips">
+              <span class="chip on">Hook A</span>
+              <span class="chip">Hook B</span>
+            </div>
+            <div class="big-block lime">You keep asking for the recipe. Here it is in under 15 minutes.</div>
+            <p class="sub">Sample comments</p>
+            <div class="comment-list">
+              <div class="comment"><div class="who">@neha.cooks</div>recipe please 🙏</div>
+              <div class="comment"><div class="who">@raj_eats</div>plzz full recipe with measurements</div>
+              <div class="comment"><div class="who">@foodie.mum</div>which oil did you use?</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Open script</div>
+              <div class="btn sec">Add to plan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Script &amp; caption</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Script</h1>
+            <p class="sub">Edit beats before you shoot. Switch language for caption.</p>
+            <div class="chips">
+              <span class="chip on">English</span>
+              <span class="chip">Hindi</span>
+              <span class="chip">Hinglish</span>
+            </div>
+            <div class="script-box">0-3s: Say the hook — “You asked for the recipe.”
+3-8s: Show ingredients on the counter.
+8-20s: Cook steps: onions → spices → paneer → finish.
+20-28s: Plate and taste.
+28-30s: “Save this for busy weeknights.”</div>
+            <div>
+              <div class="field-label">Caption</div>
+              <div class="field">15-min paneer bhurji you kept asking for 🍳 Full steps in the reel #weeknightdinner #indianfood</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Practice</div>
+              <div class="btn sec">Share card</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Teleprompter</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Prompter</h1>
+            <p class="sub">Scroll while you talk.</p>
+            <div class="chips">
+              <span class="chip">Slow</span>
+              <span class="chip on">Normal</span>
+              <span class="chip">Fast</span>
+            </div>
+            <div class="script-box" style="max-height:280px;font-size:17px;line-height:1.55;font-weight:600;">
+You asked for the recipe.
+
+Ingredients on the counter.
+
+Onions, spices, paneer — under 15 minutes.
+
+Plate it. Taste it.
+
+Save this for busy weeknights.
+            </div>
+            <div class="actions">
+              <div class="btn pri">Play / Pause</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Share card</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Share card</h1>
+            <p class="sub">Export a square for Stories or carousel.</p>
+            <div class="chips">
+              <span class="chip on">Violet</span>
+              <span class="chip">Coral</span>
+              <span class="chip">Ink</span>
+            </div>
+            <div class="big-block lime" style="aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;gap:8px;">
+              <span style="font-size:11px;opacity:0.75;font-family:Inter;">12 PEOPLE ASKED</span>
+              <span style="font-size:20px;">15-min weeknight dinner</span>
+              <span style="font-size:13px;opacity:0.85;font-family:Inter;font-weight:500;">@tom.creates · AskBack</span>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Save image</div>
+              <div class="btn sec">Copy caption</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">A/B hook test <span class="new-tag">New</span></div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Test hooks</h1>
+            <p class="sub">Post two versions as Stories. We’ll track which gets more replies.</p>
+            <div class="card">
+              <div class="tag">Hook A</div>
+              <div class="title">You keep asking for the recipe. Here it is in under 15 minutes.</div>
+              <div class="meta-row"><span class="badge">Ready</span></div>
+            </div>
+            <div class="card">
+              <div class="tag">Hook B</div>
+              <div class="title">Busy weeknight? This paneer bhurji is done before the rice.</div>
+              <div class="meta-row"><span class="badge">Ready</span></div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Start 48h test</div>
+              <div class="btn sec">Skip — use Hook A</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 4. PLAN & POST ========== -->
+  <section class="flow-section" id="flow-plan">
+    <div class="flow-meta">
+      <div>
+        <div class="steps">Flow 04 · 5 screens</div>
+        <h2>Content plan, schedule &amp; mark posted</h2>
+      </div>
+      <p>Week calendar, best-time suggestion from past reach, reminders, and a simple batch-export checklist.</p>
+    </div>
+    <div class="phones">
+      <div class="phone-wrap">
+        <div class="phone-label">Plan week</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <h1 class="screen-title">Plan</h1>
+            <p class="sub">This week · 3 ideas scheduled</p>
+            <div class="card highlight">
+              <div class="tag">Mon · 7:30 pm · Not posted</div>
+              <div class="title">15-min weeknight dinner</div>
+              <div class="desc">Best time based on last 4 food reels</div>
+              <div class="meta-row"><span class="badge warn">Due today</span></div>
+            </div>
+            <div class="card">
+              <div class="tag">Wed · 6:00 pm</div>
+              <div class="title">Goa 3-day itinerary</div>
+              <div class="desc">Travel series</div>
+            </div>
+            <div class="card">
+              <div class="tag">Fri · 8:00 am</div>
+              <div class="title">Beginner home workout</div>
+              <div class="desc">Fitness series</div>
+            </div>
+            <div class="actions">
+              <div class="btn sec">Notification settings</div>
+            </div>
+          </div>
+          <div class="nav">
+            <div class="item"><span class="pill">Today</span></div>
+            <div class="item"><span class="pill">Ideas</span></div>
+            <div class="item active"><span class="pill">Plan</span></div>
+            <div class="item"><span class="pill">Insights</span></div>
+            <div class="item"><span class="pill">Me</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Schedule + best time <span class="new-tag">New</span></div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Add to plan</h1>
+            <p class="sub">15-min weeknight dinner</p>
+            <div class="chips">
+              <span class="chip on">Mon</span>
+              <span class="chip">Tue</span>
+              <span class="chip">Wed</span>
+              <span class="chip">Thu</span>
+              <span class="chip">Fri</span>
+              <span class="chip">Sat</span>
+              <span class="chip">Sun</span>
+            </div>
+            <div class="card">
+              <div class="tag">Suggested time</div>
+              <div class="title">7:30 – 8:30 pm IST</div>
+              <div class="desc">Your food reels averaged +34% watch time in this window last month.</div>
+            </div>
+            <div>
+              <div class="field-label">Note (optional)</div>
+              <div class="field">Shoot in kitchen before dinner rush</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Save to plan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Planned post</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">15-min weeknight dinner</h1>
+            <p class="sub">Mon · 7:30 pm · Not posted</p>
+            <div class="card">
+              <div class="tag">Note</div>
+              <div class="title">Shoot in kitchen before dinner rush</div>
+            </div>
+            <div class="script-box">0-3s: Hook — “You asked for the recipe.”
+3-8s: Ingredients.
+8-20s: Cook steps.
+20-28s: Plate and taste.
+28-30s: CTA — save for weeknights.</div>
+            <div class="actions">
+              <div class="btn pri">Mark as posted</div>
+              <div class="btn sec">Open script</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Batch checklist <span class="new-tag">New</span></div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Shoot day</h1>
+            <p class="sub">3 scripts ready. Check off as you film.</p>
+            <div class="card">
+              <div class="title">☐ 15-min weeknight dinner</div>
+              <div class="desc">~30s · Kitchen · Hook A</div>
+            </div>
+            <div class="card">
+              <div class="title">☐ Goa 3-day itinerary</div>
+              <div class="desc">~45s · B-roll + voiceover</div>
+            </div>
+            <div class="card">
+              <div class="title">☐ Beginner home workout</div>
+              <div class="desc">~40s · Living room · No equipment</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Export all scripts (PDF)</div>
+              <div class="btn sec">Open prompter for next</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Alerts</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Notifications</h1>
+            <p class="sub">Reminders and digests.</p>
+            <div class="card highlight">
+              <div class="tag">On</div>
+              <div class="title">Post reminders</div>
+              <div class="desc">Day-of nudge 1 hour before planned time</div>
+            </div>
+            <div class="card">
+              <div class="tag">On</div>
+              <div class="title">Weekly digest</div>
+              <div class="desc">Top asks every Monday 9 am</div>
+            </div>
+            <div class="card">
+              <div class="tag">Off</div>
+              <div class="title">New comment spike</div>
+              <div class="desc">When one post gets 10+ similar asks in 24h</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Save</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 5. INSIGHTS ========== -->
+  <section class="flow-section" id="flow-insights">
+    <div class="flow-meta">
+      <div>
+        <div class="steps">Flow 05 · 3 screens</div>
+        <h2>Audience insights &amp; history</h2>
+      </div>
+      <p>Topic trends, language mix, and past analyses — with real-looking creator metrics.</p>
+    </div>
+    <div class="phones">
+      <div class="phone-wrap">
+        <div class="phone-label">Insights</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <h1 class="screen-title">Insights</h1>
+            <p class="sub">What your audience is asking</p>
+            <div class="chips">
+              <span class="chip on">7 days</span>
+              <span class="chip">30 days</span>
+            </div>
+            <div class="row-stat">
+              <div class="stat"><div class="n">196</div><div class="l">Comments read</div></div>
+              <div class="stat"><div class="n">26</div><div class="l">Unique asks</div></div>
+            </div>
+            <div class="card">
+              <div class="tag">12 asks · ↑ from 7</div>
+              <div class="title">15-min weeknight dinner</div>
+              <div class="meta-row"><span class="badge">Food</span></div>
+            </div>
+            <div class="card">
+              <div class="tag">8 asks</div>
+              <div class="title">Goa 3-day itinerary</div>
+              <div class="meta-row"><span class="badge">Travel</span></div>
+            </div>
+            <div class="card">
+              <div class="tag">6 asks</div>
+              <div class="title">Beginner home workout</div>
+              <div class="meta-row"><span class="badge">Fitness</span></div>
+            </div>
+            <div class="actions">
+              <div class="btn sec">Past analyses</div>
+            </div>
+          </div>
+          <div class="nav">
+            <div class="item"><span class="pill">Today</span></div>
+            <div class="item"><span class="pill">Ideas</span></div>
+            <div class="item"><span class="pill">Plan</span></div>
+            <div class="item active"><span class="pill">Insights</span></div>
+            <div class="item"><span class="pill">Me</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Language mix <span class="new-tag">New</span></div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Languages</h1>
+            <p class="sub">Last 30 days · comments by language</p>
+            <div class="card">
+              <div class="title">English</div>
+              <div class="desc">42%</div>
+              <div class="progress" style="margin-top:8px;"><span style="width:42%"></span></div>
+            </div>
+            <div class="card">
+              <div class="title">Hindi</div>
+              <div class="desc">31%</div>
+              <div class="progress" style="margin-top:8px;"><span style="width:31%"></span></div>
+            </div>
+            <div class="card">
+              <div class="title">Hinglish</div>
+              <div class="desc">22%</div>
+              <div class="progress" style="margin-top:8px;"><span style="width:22%"></span></div>
+            </div>
+            <div class="card">
+              <div class="title">Other</div>
+              <div class="desc">5%</div>
+              <div class="progress" style="margin-top:8px;"><span style="width:5%"></span></div>
+            </div>
+            <p class="sub">Tip: generate captions in the top 2 languages for wider reach.</p>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">History</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">History</h1>
+            <div class="card">
+              <div class="tag">28 Dec 2026</div>
+              <div class="title">4 posts · 3 ideas</div>
+              <div class="desc">Food + travel · 196 comments</div>
+            </div>
+            <div class="card">
+              <div class="tag">21 Dec 2026</div>
+              <div class="title">2 posts · 2 ideas</div>
+              <div class="desc">Fitness series start</div>
+            </div>
+            <div class="card">
+              <div class="tag">14 Dec 2026</div>
+              <div class="title">3 posts · 4 ideas</div>
+              <div class="desc">Goa trip dump</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 6. COLLAB & LANGUAGES (NEW) ========== -->
+  <section class="flow-section" id="flow-collab">
+    <div class="flow-meta">
+      <div>
+        <div class="steps">Flow 06 · new features</div>
+        <h2>Collab briefs, team share &amp; languages</h2>
+      </div>
+      <p>Missing product pieces: hand a brief to an editor, share an idea link with a collaborator, and manage default output languages.</p>
+    </div>
+    <div class="phones">
+      <div class="phone-wrap">
+        <div class="phone-label">Editor brief <span class="new-tag">New</span></div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Brief for editor</h1>
+            <p class="sub">Auto-filled from this idea. Send to your editor or VA.</p>
+            <div class="card">
+              <div class="tag">Title</div>
+              <div class="title">15-min weeknight dinner</div>
+            </div>
+            <div class="card">
+              <div class="tag">Hook</div>
+              <div class="title">You keep asking for the recipe. Here it is in under 15 minutes.</div>
+            </div>
+            <div class="card">
+              <div class="tag">Shots</div>
+              <div class="desc">1) Ingredients spread 2) Pan close-ups 3) Plate reveal 4) Taste reaction</div>
+            </div>
+            <div class="card">
+              <div class="tag">Caption + hashtags</div>
+              <div class="desc">15-min paneer bhurji… #weeknightdinner #indianfood</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Copy brief</div>
+              <div class="btn sec">Share link</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Share idea link <span class="new-tag">New</span></div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Share with team</h1>
+            <p class="sub">Anyone with the link can view the script (no edit).</p>
+            <div class="card highlight">
+              <div class="tag">Link</div>
+              <div class="title" style="font-size:12px;word-break:break-all;">askback.app/i/tom-goa-3day</div>
+            </div>
+            <div class="card">
+              <div class="tag">Access</div>
+              <div class="title">View only</div>
+              <div class="desc">Expires in 14 days</div>
+            </div>
+            <div class="comment-list">
+              <div class="comment">
+                <div class="who">Shared with</div>
+                @priya.edits · Editor
+              </div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Copy link</div>
+              <div class="btn sec">Invite by email</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Output languages <span class="new-tag">New</span></div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Languages</h1>
+            <p class="sub">Default languages for hooks, scripts, and captions.</p>
+            <div class="card highlight">
+              <div class="tag">Primary</div>
+              <div class="title">English</div>
+            </div>
+            <div class="card highlight">
+              <div class="tag">Also generate</div>
+              <div class="title">Hindi</div>
+            </div>
+            <div class="card">
+              <div class="tag">Optional</div>
+              <div class="title">Hinglish</div>
+              <div class="desc">Tap to include</div>
+            </div>
+            <div class="card">
+              <div class="tag">Optional</div>
+              <div class="title">Tamil</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Save defaults</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Reply templates <span class="new-tag">New</span></div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Reply while you make it</h1>
+            <p class="sub">Quick replies that point commenters to the upcoming video.</p>
+            <div class="card">
+              <div class="title">“Making this next — follow so you don’t miss it.”</div>
+              <div class="meta-row"><span class="badge">EN</span></div>
+            </div>
+            <div class="card">
+              <div class="title">“Full recipe next reel pe aa raha hai 👀”</div>
+              <div class="meta-row"><span class="badge">HI</span></div>
+            </div>
+            <div class="card">
+              <div class="title">“Itinerary drop this Wednesday. Save this comment.”</div>
+              <div class="meta-row"><span class="badge">Travel</span></div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Copy reply</div>
+              <div class="btn sec">Add custom</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 7. ACCOUNT & PRO ========== -->
+  <section class="flow-section" id="flow-account">
+    <div class="flow-meta">
+      <div>
+        <div class="steps">Flow 07 · 5 screens</div>
+        <h2>Profile, Pro, help &amp; data</h2>
+      </div>
+      <p>Tom manages profile, plan, connected accounts, appearance (follows board theme), and data controls.</p>
+    </div>
+    <div class="phones">
+      <div class="phone-wrap">
+        <div class="phone-label">Me</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <h1 class="screen-title">Tom</h1>
+            <p class="sub">@tom.creates · Free plan · Food &amp; travel</p>
+            <div class="card" style="background:var(--coral);color:#fff;border-color:transparent;">
+              <div class="tag" style="color:rgba(255,255,255,0.8);">Plan</div>
+              <div class="title">Upgrade to Pro</div>
+              <div class="desc" style="color:rgba(255,255,255,0.85);">More analyses, history, languages, collab links</div>
+            </div>
+            <div class="card">
+              <div class="tag">Profile</div>
+              <div class="title">Edit name and handle</div>
+            </div>
+            <div class="card">
+              <div class="tag">Accounts</div>
+              <div class="title">Instagram · connected</div>
+              <div class="desc">YouTube, TikTok — not connected</div>
+            </div>
+            <div class="card">
+              <div class="tag">Appearance</div>
+              <div class="title">Match system · Light / Dark</div>
+            </div>
+            <div class="card">
+              <div class="tag">Support</div>
+              <div class="title">Help and privacy</div>
+            </div>
+            <div class="actions">
+              <div class="btn sec">Sign out</div>
+              <div class="btn sec">Erase my data</div>
+            </div>
+          </div>
+          <div class="nav">
+            <div class="item"><span class="pill">Today</span></div>
+            <div class="item"><span class="pill">Ideas</span></div>
+            <div class="item"><span class="pill">Plan</span></div>
+            <div class="item"><span class="pill">Insights</span></div>
+            <div class="item active"><span class="pill">Me</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Edit profile</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Edit profile</h1>
+            <div>
+              <div class="field-label">Name</div>
+              <div class="field">Tom</div>
+            </div>
+            <div>
+              <div class="field-label">Handle</div>
+              <div class="field">tom.creates</div>
+            </div>
+            <div>
+              <div class="field-label">Creator focus</div>
+              <div class="field">Food, travel, fitness</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Save</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Go Pro</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Go Pro</h1>
+            <p class="sub">Unlimited analyses, saved history, collab links, and extra languages.</p>
+            <div class="card highlight">
+              <div class="tag">Selected</div>
+              <div class="title">Monthly</div>
+              <div class="desc">₹499 / month · cancel anytime</div>
+            </div>
+            <div class="card">
+              <div class="tag">Plan</div>
+              <div class="title">Yearly</div>
+              <div class="desc">₹4,999 / year · 2 months free</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Subscribe</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Help &amp; privacy</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Help and privacy</h1>
+            <div class="card">
+              <div class="tag">Comments</div>
+              <div class="title">Where do they come from?</div>
+              <div class="desc">Connected accounts or text you paste. We don’t scrape private accounts.</div>
+            </div>
+            <div class="card">
+              <div class="tag">Password</div>
+              <div class="title">Do you see it?</div>
+              <div class="desc">No. You sign in on Instagram, YouTube, or TikTok themselves.</div>
+            </div>
+            <div class="card">
+              <div class="tag">Data</div>
+              <div class="title">Export or erase</div>
+              <div class="desc">Download your ideas and history anytime, or erase everything from Me.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-label">Connected accounts</div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="dot"></span></div>
+          <div class="app-body">
+            <div class="top-bar"><button class="back">←</button></div>
+            <h1 class="screen-title">Connect accounts</h1>
+            <p class="sub">OAuth only. Disconnect anytime.</p>
+            <div class="card highlight">
+              <div class="tag">Connected</div>
+              <div class="title">Instagram</div>
+              <div class="desc">@tom.creates · Tap to disconnect</div>
+              <div class="meta-row"><span class="badge green">Active</span></div>
+            </div>
+            <div class="card">
+              <div class="tag">Not connected</div>
+              <div class="title">YouTube</div>
+              <div class="desc">Tap to connect</div>
+            </div>
+            <div class="card">
+              <div class="tag">Not connected</div>
+              <div class="title">TikTok</div>
+              <div class="desc">Tap to connect</div>
+            </div>
+            <div class="actions">
+              <div class="btn pri">Done</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="legend">
+    <h3>Use-case map · Tom Violet · Dark + Light</h3>
+    <ul>
+      <li><strong>Onboarding</strong> — Splash → value slides (food / travel / fitness comments) → Sign in</li>
+      <li><strong>Connect &amp; analyse</strong> — IG / YT / TikTok · Paste · Loading with spam + language stats · Today · Spam review</li>
+      <li><strong>Ideas loop</strong> — Ranked ideas · Hooks · Script (EN/HI/Hinglish) · Prompter · Share card · A/B hook test</li>
+      <li><strong>Plan</strong> — Week plan · Best-time suggestion · Planned post · Shoot-day batch checklist · Alerts</li>
+      <li><strong>Insights</strong> — 7/30-day topics · Language mix · History</li>
+      <li><strong>Collab (new)</strong> — Editor brief · Share idea link · Output languages · Reply templates</li>
+      <li><strong>Account</strong> — Me · Edit · Pro (₹ pricing) · Help · Connected accounts</li>
+    </ul>
+  </div>
+</main>
+
+<footer>AskBack · Tom Violet · Light &amp; dark · Real-world dummy data · No mic / gear examples</footer>
+
+<script>
+  const root = document.documentElement;
+  const btnDark = document.getElementById('btnDark');
+  const btnLight = document.getElementById('btnLight');
+  function setTheme(mode) {
+    root.setAttribute('data-theme', mode);
+    btnDark.classList.toggle('active', mode === 'dark');
+    btnLight.classList.toggle('active', mode === 'light');
+    try { localStorage.setItem('askback-theme', mode); } catch (e) {}
+  }
+  btnDark.addEventListener('click', () => setTheme('dark'));
+  btnLight.addEventListener('click', () => setTheme('light'));
+  try {
+    const saved = localStorage.getItem('askback-theme');
+    if (saved === 'light' || saved === 'dark') setTheme(saved);
+  } catch (e) {}
+
+  const tabs = document.querySelectorAll('#flowTabs button');
+  const sections = document.querySelectorAll('.flow-section');
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabs.forEach(b => b.classList.remove('active'));
+      sections.forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('flow-' + btn.dataset.flow).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
