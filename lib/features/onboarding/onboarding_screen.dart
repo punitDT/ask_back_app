@@ -22,7 +22,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     (
       title: 'We group the same ask',
       body: 'Spam is filtered. Similar questions become ranked topics.',
-      block: '1. 15-min weeknight dinners\n2. Goa itinerary (3 days)\n3. Beginner home workout',
+      block: '1. 15-min weeknight dinners\n2. Beginner programming tutorial\n3. Beginner home workout',
       accent: false,
     ),
     (
