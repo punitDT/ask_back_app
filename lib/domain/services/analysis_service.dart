@@ -1,6 +1,5 @@
 import 'package:ask_back_app/domain/models/raw_comment.dart';
 import 'package:ask_back_app/domain/models/topic_idea.dart';
-import 'package:ask_back_app/domain/models/plan_item.dart';
 
 /// Parses raw comments, filters spam, detects language, and generates topic ideas.
 class AnalysisService {
@@ -123,8 +122,7 @@ class AnalysisService {
 
     final sampleCategories = ['Dinner', 'Travel', 'Fitness'];
 
-    /// Convert language string to Language enum
-    Language _languageFromString(String lang) {
+    Language languageFromString(String lang) {
       switch (lang) {
         case 'hi':
           return Language.hi;
@@ -140,7 +138,7 @@ class AnalysisService {
       if (cluster.isEmpty) continue;
 
       final primaryLang = langDist.isNotEmpty
-          ? _languageFromString(langDist.entries.first.key)
+          ? languageFromString(langDist.entries.first.key)
           : Language.en;
 
       ideas.add(TopicIdea(
